@@ -1,0 +1,20 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>通学费用情景测算</title>
+<style>body{background:#f2f6f6;color:#183843;font:16px/1.7 "Microsoft YaHei",sans-serif;margin:4% auto;max-width:980px;padding:0 16px}section{background:white;border-radius:14px;padding:20px;margin:16px 0;overflow:auto}h1,h2{margin:0}h2{font-size:18px}small,a{color:#116d68}label{display:inline-block;margin:8px;width:205px;font-size:14px}input{width:90%;padding:6px;font-size:16px;border:1px solid #a3bbbb;border-radius:5px}button{background:#105d61;color:white;border:none;border-radius:6px;padding:9px;margin:4px;cursor:pointer}table{width:100%;min-width:620px;text-align:right;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #dee8e9}td:first-child,th:first-child{text-align:left}b,td:last-child{color:#067264;font-weight:bold}</style>
+<small>家庭出行研究　/　表 4-2 扩展算例</small><h1>早晨送学一次，家庭承担多少费用？</h1>一户一名学生，单位为元/家庭次。以下为参数迁移情景，不能推算本地事故率或家长的真实支付意愿。
+<section><h2>情景参数</h2><div id="inputs"></div><button onclick="preset(1)">复现原表（关闭两项）</button><button onclick="preset(1.1)">有座满载示例</button><button onclick="preset(1.2)">较高拥挤惩罚</button><button onclick="preset(1.1);el('x8').value=1;show()">叠加步行风险</button><button onclick="resetAll()">恢复默认</button></section>
+<section><h2>费用分解</h2><table><thead><tr><th>方式</th><th>原口径费用</th><th>死亡风险</th><th>拥挤增量</th><th>扩展合计</th></tr></thead><tbody id="out"></tbody></table><p id="msg"></p><small>分项展示四位小数，计算使用未舍入值。改变票价或步行距离后，原口径费用同步更新。</small></section>
+<section><h2>核算依据与适用范围</h2><p>原稿表4-1、4-2。学生与家长时间价值分别为15、54元/小时。公交候车3分钟、交接1分钟，集中站点步速1米/秒、家长陪同往返。公交车内分别18和20＋4×0.3＝21.2分钟。小汽车学生全程14.27分钟，家长净增15分钟，能源费按净增6.4公里乘0.6832或0.153648元/公里。</p>
+<p>死亡风险代理＝每亿学生人次死亡数×统计生命价值（万元）÷10000。<a href="https://onlinepubs.trb.org/Onlinepubs/sr/sr269.pdf#page=101">美国TRB报告269表3-3</a>为1991—1999年通学时段历史数据。<a href="https://zggw.cbpt.cnki.net/portal/journal/portal/client/paper/68b27cd2ae76ea9b0b6d286e9b95915c">中国交通安全研究综述</a>的中位值未折算至当年价格。未计非致死伤害、家长风险和交接风险。步行风险系数默认为0。设为1时，仅集中站点增加学生单程步行风险，每亿人英里8.7例，假定与校车统计互不重叠。两公交共用校车代理，可分别改动以检验车型差异。</p>
+<p>拥挤增量＝15×车内分钟数÷60×（有座时间乘数−1）。<a href="https://www.atap.gov.au/sites/default/files/National_Guidelines_Volume_4.pdf#page=69">澳大利亚指南附录A.3</a>归纳的有座满载乘数约1.10，1.20为敏感性设定。小汽车作基准。两个乘数相同代表相同拥挤感，不代表实测上座率。未计其他不舒适因素。</p></section>
+<script>
+const names=['统计生命价值（万元）','站点公交死亡数/亿人次','入区公交死亡数/亿人次','小汽车死亡数/亿人次','站点公交时间乘数','入区公交时间乘数','集中站点步行距离（米）','两种公交票价（元/次）','步行风险系数（0关闭，1参考）'],base=[98.57,.3,.3,1.6,1.1,1.1,225,5,0],el=id=>document.getElementById(id);
+function calc([v,a,b,c,k,h,d,p,e]){
+let rows=[['集中站点',p+(.25*(21+d/60))+.9*(4+d/30),(a+e*d*8.7/1609.344)*v/1e4,4.5*(k-1)],['门到门',p+9.65,b*v/1e4,5.3*(h-1)],['燃油车',17.0675+6.4*.6832,c*v/1e4,0],['纯电车',17.0675+6.4*.153648,c*v/1e4,0]];
+return rows.map(([n,x,y,z])=>[n,x,y,z,x+y+z])}
+function show(){let v=names.map((_,i)=>el('x'+i).valueAsNumber);if(v.some((x,i)=>!Number.isFinite(x)||x<([4,5].includes(i)?1:0))){el('out').innerHTML='';el('msg').textContent='请输入非负数，乘数至少为1。';return}
+let r=calc(v),t=r.map(x=>x[4]);el('out').innerHTML=r.map(row=>'<tr>'+row.map((x,i)=>'<td>'+(i?x.toFixed(i==4?2:4):x)+'</td>').join('')+'</tr>').join('');
+el('msg').textContent='门到门与纯电车持平票价为 '+(v[7]+t[3]-t[1]).toFixed(2)+' 元。集中站点与燃油车持平步行距离为 '+((t[2]-t[0])*1/(2.05/60+v[8]*8.7/1609.344*v[0]/1e4)+v[6]).toFixed(1)+' 米。负值表示在非负范围内无持平点。'}
+function preset(k){el("x8").value=0;el('x0').value=k==1?0:98.57;el('x4').value=el('x5').value=k;show()}
+function resetAll(){el('inputs').innerHTML=names.map((n,i)=>'<label>'+n+'<br><input type=number step=any id=x'+i+' value='+base[i]+' oninput="show()"></label>').join('');show()}
+resetAll()
+</script></html>
